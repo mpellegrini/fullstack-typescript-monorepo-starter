@@ -23,11 +23,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@effect/sql-pg": "4.1.4",
+    "@effect/sql-pg": "4.1.6",
     "drizzle-orm": "1.0.0-rc.5-5935859",
-    "effect": "4.1.4",
+    "effect": "4.1.6",
     "pg-error-enum": "2.1.0",
-    "sql-formatter": "15.9.0"
+    "sql-formatter": "15.10.0"
   },
   "devDependencies": {
     "@softwaretechnik/dbml-renderer": "1.0.31",

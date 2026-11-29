@@ -62,8 +62,9 @@
             bind:value={$formData.confirmPassword}
             {...$constraints.confirmPassword}
             class="block w-full border py-1.5" />
-          {#if $errors.confirmPassword}<span class="text-red-500">{$errors.confirmPassword}</span
-            >{/if}
+          {#if $errors.confirmPassword}<span class="text-red-500">
+              {$errors.confirmPassword}
+            </span>{/if}
         </div>
       </div>
 

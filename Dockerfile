@@ -5,26 +5,37 @@
 #   "main":  pointing at its built server entry (e.g. "build/index.js")
 #   "files": including the build output directory (e.g. "files": ["build"]),
 #            otherwise `pnpm deploy` won't copy the bundle into the runtime image
-FROM node:24.23.0-trixie-slim AS base
-RUN corepack enable pnpm
+#
+# Node.js is not baked into any image here: pnpm installs the runtime the root
+# package.json declares in devEngines.runtime, at the exact version and checksum
+# pinned in pnpm-lock.yaml, and that same binary is copied into the runtime image.
+
+# Standalone pnpm on Debian, no Node.js. Keep the tag on the root package.json
+# `packageManager` version; if they differ, pnpm switches to the pinned version.
+FROM ghcr.io/pnpm/pnpm:12.23.0@sha256:349c846c6c9dab76b2f6fbf4b2df14d5a8c9b2a0fce92fc7e5c2eec3f437e801 AS base
 WORKDIR /repo
 
 # ---- Prune the monorepo down to just this app's dependency graph ----
 FROM base AS pruner
 ARG APP_NAME
-COPY . .
 RUN test -n "${APP_NAME}" || { echo "APP_NAME build arg is required" >&2; exit 1; }
-RUN TURBO_VERSION=$(node -p "require('./package.json').devDependencies.turbo") && \
-    pnpm dlx turbo@${TURBO_VERSION} prune @apps/${APP_NAME} --docker
+COPY . .
+# Root-only install: brings in Node.js (devEngines.runtime) and turbo at their
+# lockfile versions, which is all `turbo prune` needs
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --filter=monorepo-root
+RUN pnpm exec turbo prune @apps/${APP_NAME} --docker
 
 # ---- Install deps & build using only the pruned subset ----
 FROM base AS builder
 ARG APP_NAME
 # Lockfile + package.json skeleton first for layer caching
 COPY --link --from=pruner /repo/out/json/ .
-ENV PNPM_STORE_DIR=/pnpm/store
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm
+# Put the pnpm-installed Node.js on PATH: pnpm commands that check `engines`
+# (e.g. `pnpm deploy`) read the version of whichever `node` PATH resolves
+ENV PATH=/repo/node_modules/.bin:$PATH
 # Now the actual source
 COPY --link --from=pruner /repo/out/full/ .
 # `pnpm run` exits 0 when the script is absent, so assert the app declares `build`
@@ -39,11 +50,16 @@ RUN pnpm --filter=@apps/${APP_NAME} deploy --prod out
 RUN node -e "const p = require('/repo/out/package.json'); \
     if (!p.main) throw new Error('package.json needs a main field pointing at the built server entry'); \
     require('fs').accessSync('/repo/out/' + p.main)"
+# Stage the pnpm-installed Node.js binary for the runtime image; -L copies the file
+# itself rather than any link pnpm placed in node_modules
+RUN cp -L "$(node -p process.execPath)" /repo/node && \
+    /repo/node -p "'Runtime Node.js ' + process.version"
 
 # ---- Minimal runtime ----
-# Distroless publishes no Node patch-version tags, so pin by digest to keep the runtime
-# Node version reproducible and in step with the builder image above.
-FROM gcr.io/distroless/nodejs24-debian13@sha256:51e7a46572a894c9c7be64145d557fc3f9ae167d52b86aa9dcf8daea99d06e55 AS deployer
+# Distroless cc supplies glibc, libstdc++ and CA certificates for the Node.js binary
+# copied in from the builder. Pinned by digest for reproducibility.
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
+COPY --from=builder /repo/node /nodejs/bin/node
 WORKDIR /app
 ENV NODE_ENV=production
 # Left root-owned deliberately: the app only reads its own files, and the nonroot
@@ -66,4 +82,5 @@ ENV PORT=3000
 # `node .` resolves the app's entry point from the `main` field of its package.json,
 # so each app declares where its server entry lives instead of the Dockerfile
 # assuming a fixed output path
+ENTRYPOINT ["/nodejs/bin/node"]
 CMD ["."]

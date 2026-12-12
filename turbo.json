@@ -2,10 +2,10 @@
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
     "Dockerfile",
-    "toolchain/typescript-config/**",
-    "toolchain/eslint-config/**",
-    "toolchain/vite-config/**",
-    "toolchain/vitest-config/**"
+    "toolchain/typescript/**",
+    "toolchain/eslint/**",
+    "toolchain/vite/**",
+    "toolchain/vitest/**"
   ],
   "tasks": {
     "codegen": {

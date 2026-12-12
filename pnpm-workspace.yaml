@@ -27,12 +27,12 @@ packages:
   - 'toolchain/*'
 
 publicHoistPattern:
-  - 'typescript' # @toolchain/typescript-config
-  - '@typescript/native' # @toolchain/typescript-config
-  - 'eslint' # @toolchain/eslint-config
-  - 'vite' # @toolchain/vite-config
-  - 'vitest' # @toolchain/vitest-config
-  - '@vitest/coverage-v8' # @toolchain/vitest-config
+  - 'typescript' # @toolchain/typescript
+  - '@typescript/native' # @toolchain/typescript
+  - 'eslint' # @toolchain/eslint
+  - 'vite' # @toolchain/vite
+  - 'vitest' # @toolchain/vitest
+  - '@vitest/coverage-v8' # @toolchain/vitest
 
 savePrefix: ''
 saveWorkspaceProtocol: 'rolling'

@@ -4,43 +4,55 @@ This file provides guidance for Claude Code when working in this repository.
 
 ## Project Overview
 
-Fullstack TypeScript monorepo starter using PNPM workspaces and Turborepo.
+Fullstack TypeScript monorepo starter using pnpm workspaces and Turborepo.
 
 ## Tech Stack
 
-- **Runtime:** Node.js >= 24.11
-- **Package Manager:** PNPM 10 (via Corepack)
-- **Monorepo:** Turborepo
-- **Language:** TypeScript 5.9 (ESM throughout)
-- **Backend:** Effect Platform
-- **Frontend:** SvelteKit 2, Svelte 5, Tailwind CSS 4
-- **Database:** Drizzle ORM + PostgreSQL
-- **Testing:** Vitest 4
-- **Build:** Vite 7
+- **Runtime:** Node.js 24 LTS (>= 24.20; Docker images pinned to 24.23.0)
+- **Package Manager:** pnpm 12 (exact version and hash pinned in `packageManager`; CI installs it via `pnpm/setup`, Docker via Corepack)
+- **Monorepo:** Turborepo 2
+- **Language:** TypeScript 7 (`tsc` is the native compiler from `@typescript/native`); TypeScript 6 is installed as `typescript` for tools that load the compiler API. ESM throughout
+- **Backend:** Effect 4 (`@effect/platform-node`, `@effect/sql-pg`, `@effect/opentelemetry`), Hono 4
+- **Frontend:** SvelteKit 3, Svelte 5, Tailwind CSS 4
+- **AI:** Vercel AI SDK 7
+- **Database:** Drizzle ORM 1.0 (release candidate) + PostgreSQL
+- **Infrastructure:** AWS CDK 2
+- **Testing:** Vitest 5 with v8 coverage
+- **Build:** Vite 8
+- **Lint/Format:** ESLint 10, Prettier 3
 
 ## Workspace Structure
 
 ```
 apps/           # Applications
-  agentic-ai-example-app    # SvelteKit + Vercel AI SDK
-  effect-api-server          # Effect Platform API server
-  effect-platform-fundamentals
+  agentic-ai-example-app     # SvelteKit + Vercel AI SDK
+  effect-api-server          # Effect API server
+  effect-mcp-server          # Effect MCP server
   ha-dashboard               # Home Assistant dashboard (SvelteKit)
+  hono-api-server            # Hono API server
+  learn-effect-platform      # Effect platform learning examples
   sveltekit-example-app      # SvelteKit example app
 
 packages/       # Shared libraries
-  api              # Effect Platform HttpApi definitions
+  api              # Effect HttpApi definitions
+  api-hono         # Hono API routes
   api-impl         # API implementations with DB integration
-  aws-cdk-lib      # AWS CDK infrastructure
-  db-drizzlepg     # Drizzle ORM + PostgreSQL client
+  aws-cdk-lib      # Reusable AWS CDK constructs
+  db-drizzlepg     # Drizzle ORM + PostgreSQL client and schema
   example-pkg      # Template/example package
   ui-lib-svelte    # Reusable Svelte UI components
 
+infra/          # Infrastructure as code
+  aws-cdk          # AWS infrastructure (CDK app)
+
 toolchain/      # Shared dev configuration
-  eslint-config      # ESLint 10 config (Node + Svelte profiles)
-  typescript-config  # TypeScript configs (Node 22+, Svelte)
-  vitest-config      # Vitest config with coverage
+  eslint           # @toolchain/eslint: ESLint 10 config (Node + Svelte profiles)
+  typescript       # @toolchain/typescript: tsconfigs (Node LTS, Svelte)
+  vite             # @toolchain/vite: shared Vite build config for Node server apps
+  vitest           # @toolchain/vitest: shared Vitest config with coverage
 ```
+
+New packages are scaffolded with `pnpm turbo gen create-package`, from the templates in `turbo/generators/templates/create-package` (kept in step with `packages/example-pkg`).
 
 ## Common Commands
 
@@ -72,7 +84,7 @@ pnpm --filter @apps/sveltekit-example-app codegen
   - `printWidth: 100`, single quotes, no semicolons, trailing commas
   - Plugins: packagejson, svelte, tailwindcss
 - **ESLint 10** with TypeScript, Svelte, import, unicorn, and perfectionist plugins
-- Workspace naming: apps use `@apps/` prefix, packages use `@packages/`, toolchain uses `@toolchain/`
+- Workspace naming: apps use `@apps/` prefix, packages use `@packages/`, infra uses `@infra/`, toolchain uses `@toolchain/`
 
 ## Git Workflow
 
@@ -97,7 +109,8 @@ Examples:
 ## Dependency Management
 
 - **one-version** enforces consistent dependency versions across the monorepo (pin strategy)
-- Dependencies that only need to be built are listed in `pnpm.onlyBuiltDependencies`
+- Only packages allowed in `allowBuilds` (`pnpm-workspace.yaml`) may run install scripts
+- `minimumReleaseAge` holds back packages published less than 72 hours ago
 
 ## Key Patterns
 

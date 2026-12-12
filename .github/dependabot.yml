@@ -23,14 +23,13 @@ updates:
       - /
     schedule:
       interval: weekly
-    # One grouped PR so the builder image tag and the digest-pinned distroless
+    # One grouped PR so the pnpm builder image and the digest-pinned distroless
     # runtime image move together instead of drifting across separate PRs.
+    # Neither carries Node.js: its version comes from devEngines.runtime via
+    # pnpm-lock.yaml. A pnpm image bump that runs ahead of or behind the root
+    # `packageManager` field is harmless: pnpm switches to the pinned version.
     groups:
       docker:
         patterns: ['*']
-    # Runtime is pinned to Node 24; never let Dependabot bump past it.
-    ignore:
-      - dependency-name: node
-        versions: ['>=25']
     commit-message:
       prefix: ci(docker)

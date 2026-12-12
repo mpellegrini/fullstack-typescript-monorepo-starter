@@ -12,8 +12,8 @@
 
 | Folder  | Description                                                                                                                                                  |
 |---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Node.js | check node version in engines section of package.json for latest minimum version                                                                             |
-| PNPM    | Fast, disk space efficient package manager ([PNpm](https://pnpm.io)) <br>(best to install via corepack) <pre lang="shell"><code># corepack enable pnpm</pre> |
+| Node.js | pnpm installs the version from `devEngines.runtime` in package.json (pinned in pnpm-lock.yaml) and runs scripts with it; editors may need a matching local Node |
+| PNPM    | Fast, disk space efficient package manager ([PNpm](https://pnpm.io)) <br>(install the standalone binary; see [pnpm.io/installation](https://pnpm.io/installation)) |
 
 ## Useful Monorepo Operations
 

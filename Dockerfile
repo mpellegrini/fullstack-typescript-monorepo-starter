@@ -12,7 +12,7 @@
 
 # Standalone pnpm on Debian, no Node.js. Keep the tag on the root package.json
 # `packageManager` version; if they differ, pnpm switches to the pinned version.
-FROM ghcr.io/pnpm/pnpm:12.23.0@sha256:349c846c6c9dab76b2f6fbf4b2df14d5a8c9b2a0fce92fc7e5c2eec3f437e801 AS base
+FROM ghcr.io/pnpm/pnpm:12.29.0@sha256:c1e1c5314d3d41c540c138073b33094f482ebbff3e8b6f80e3ad62157664377c AS base
 WORKDIR /repo
 
 # ---- Prune the monorepo down to just this app's dependency graph ----

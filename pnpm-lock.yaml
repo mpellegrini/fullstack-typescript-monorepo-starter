@@ -441,8 +441,8 @@ importers:
   apps/learn-effect-platform:
     dependencies:
       '@aws-sdk/client-dynamodb':
-        specifier: 3.1188.0
-        version: 3.1188.0
+        specifier: 3.1189.0
+        version: 3.1189.0
       '@effect-aws/client-dynamodb':
         specifier: 2.0.0
         version: 2.0.0(effect@4.2.1)
@@ -558,8 +558,8 @@ importers:
         specifier: workspace:*
         version: link:../../toolchain/vitest
       aws-cdk:
-        specifier: 2.1149.0
-        version: 2.1149.0
+        specifier: 2.1150.0
+        version: 2.1150.0
 
   packages/api:
     dependencies:
@@ -928,8 +928,8 @@ packages:
       - jsonschema
       - semver
 
-  '@aws-sdk/client-dynamodb@3.1188.0':
-    resolution: {integrity: sha512-d/57qxlqV+9AtHee1x0Wy+Gef+87uXeHs7xChQw6IUt/MBLCmV9AbBzFRfsGIwpFggjMrixIaQc80YOE4kZ1cA==}
+  '@aws-sdk/client-dynamodb@3.1189.0':
+    resolution: {integrity: sha512-bHiscJdwnlzh5GD7vXlvJcKedGXRrXHjBJYH203ss/MubyWUSe16znC9gezAydrwz4qXE0Pu8vqoNtugyoz6GQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.4':
@@ -3086,9 +3086,9 @@ packages:
       - yaml
       - mime-types
 
-  aws-cdk@2.1149.0:
-    resolution: {integrity: sha512-Cj6iGj/lVCf8iSFNZeSjpTbh42yO1uINg9pSYcBJ3wfTwWRk0xQGu2YAi/iON+RWEWGJlJNT+TNewBx05Wd9Sw==}
-    engines: {node: '>= 18.0.0'}
+  aws-cdk@2.1150.0:
+    resolution: {integrity: sha512-As5zs8aeIaBmrX3vFroo1C+oKVAPL0fAmupF9A1uc3oBiRPArQbkdTEEnc6ojcpHx0f7J4U/xKO9nqgV1+l6fQ==}
+    engines: {node: '>= 22.0.0'}
     hasBin: true
 
   axobject-query@4.1.0:
@@ -5856,7 +5856,7 @@ snapshots:
 
   '@aws-cdk/cloud-assembly-schema@55.7.0': {}
 
-  '@aws-sdk/client-dynamodb@3.1188.0':
+  '@aws-sdk/client-dynamodb@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/credential-provider-node': 3.972.102
@@ -6180,7 +6180,7 @@ snapshots:
 
   '@effect-aws/client-dynamodb@2.0.0(effect@4.2.1)':
     dependencies:
-      '@aws-sdk/client-dynamodb': 3.1188.0
+      '@aws-sdk/client-dynamodb': 3.1189.0
       '@effect-aws/commons': 1.0.0(effect@4.2.1)
       effect: 4.2.1
 
@@ -7781,7 +7781,7 @@ snapshots:
       '@aws-cdk/cloud-assembly-schema': 55.7.0
       constructs: 10.8.1
 
-  aws-cdk@2.1149.0: {}
+  aws-cdk@2.1150.0: {}
 
   axobject-query@4.1.0: {}
 

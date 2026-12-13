@@ -207,7 +207,7 @@ importers:
         specifier: 17.7.0
         version: 17.7.0
       node:
-        specifier: runtime:^24.20.0
+        specifier: runtime:24.24.0
         version: runtime:24.24.0
       one-version:
         specifier: 0.3.1

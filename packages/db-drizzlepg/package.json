@@ -23,9 +23,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@effect/sql-pg": "4.1.6",
+    "@effect/sql-pg": "4.2.1",
     "drizzle-orm": "1.0.0-rc.5-5935859",
-    "effect": "4.1.6",
+    "effect": "4.2.1",
     "pg-error-enum": "2.1.0",
     "sql-formatter": "15.10.0"
   },

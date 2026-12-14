@@ -3,7 +3,7 @@ import { defineConfig, mergeConfig } from 'vite'
 
 /**
  * Shared vite build config for node server apps: bundles src/index.ts to build/index.js
- * for node26, keeping the workspace's declared dependencies external.
+ * for node, keeping the workspace's declared dependencies external.
  *
  * @param {{ dependencies?: Record<string, string> }} packageJson the workspace's package.json
  * @param {import('vite').UserConfig} [overrides] merged last, so it wins over the shared settings

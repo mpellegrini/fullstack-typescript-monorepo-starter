@@ -22,8 +22,8 @@
     "@effect-aws/client-dynamodb": "2.0.0",
     "@effect/opentelemetry": "4.2.1",
     "@effect/platform-node": "4.2.1",
-    "@opentelemetry/sdk-trace-base": "2.12.0",
-    "@opentelemetry/sdk-trace-node": "2.12.0",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "effect": "4.2.1"
   },
   "devDependencies": {

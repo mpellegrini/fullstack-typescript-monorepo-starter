@@ -20,9 +20,9 @@
   "dependencies": {
     "@effect/opentelemetry": "4.2.1",
     "@effect/platform-node": "4.2.1",
-    "@opentelemetry/exporter-trace-otlp-http": "0.223.0",
-    "@opentelemetry/sdk-trace-base": "2.12.0",
-    "@opentelemetry/sdk-trace-node": "2.12.0",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "@packages/api": "workspace:*",
     "@packages/api-impl": "workspace:*",
     "effect": "4.2.1"

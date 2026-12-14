@@ -9,7 +9,7 @@ import { DynamoDB } from '@effect-aws/client-dynamodb'
 import * as NodeSdk from '@effect/opentelemetry/NodeSdk'
 import * as NodeHttpServer from '@effect/platform-node/NodeHttpServer'
 import * as NodeRuntime from '@effect/platform-node/NodeRuntime'
-import { BatchSpanProcessor, ConsoleSpanExporter } from '@opentelemetry/sdk-trace-base'
+import { BatchSpanProcessor, ConsoleSpanExporter } from '@opentelemetry/sdk-trace'
 import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
 import * as HttpApi from 'effect/http-api/HttpApi'
@@ -211,7 +211,7 @@ const NodeSdkLive = NodeSdk.layer(() => ({
   resource: {
     serviceName: 'learn-effect-platform',
   },
-  spanProcessor: new BatchSpanProcessor(new ConsoleSpanExporter()),
+  spanProcessor: new BatchSpanProcessor({ exporter: new ConsoleSpanExporter() }),
 }))
 
 const ApiRoutes = HttpApiBuilder.layer(MyApi, {

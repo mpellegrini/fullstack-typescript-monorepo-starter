@@ -1,6 +1,6 @@
 import * as NodeSdk from '@effect/opentelemetry/NodeSdk'
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http'
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace'
 import { Config, Effect, Layer, Option } from 'effect'
 
 export const TracingLive = Config.option(Config.URL('OTEL_EXPORTER_OTLP_ENDPOINT')).pipe(
@@ -17,9 +17,9 @@ export const TracingLive = Config.option(Config.URL('OTEL_EXPORTER_OTLP_ENDPOINT
               serviceName: 'effect-api-server',
               serviceVersion: 'v1',
             },
-            spanProcessor: new BatchSpanProcessor(
-              new OTLPTraceExporter({ url: `${endpoint.origin}/v1/traces` }),
-            ),
+            spanProcessor: new BatchSpanProcessor({
+              exporter: new OTLPTraceExporter({ url: `${endpoint.origin}/v1/traces` }),
+            }),
           })),
         ),
     }),

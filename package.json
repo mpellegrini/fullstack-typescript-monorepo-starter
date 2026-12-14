@@ -30,12 +30,12 @@
   },
   "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": "24.24.0"
+    "node": "26.15.0"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "24.24.0",
+      "version": "26.15.0",
       "onFail": "download"
     }
   }

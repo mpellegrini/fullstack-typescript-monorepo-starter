@@ -54,12 +54,20 @@ RUN node -e "const p = require('/repo/out/package.json'); \
 # itself rather than any link pnpm placed in node_modules
 RUN cp -L "$(node -p process.execPath)" /repo/node && \
     /repo/node -p "'Runtime Node.js ' + process.version"
+# The Node.js binary links libatomic, which distroless cc does not ship. Stage it from
+# this Debian 13 builder (same release as the runtime base, so glibc matches), resolved
+# through the loader cache because the multiarch directory differs per architecture
+RUN mkdir /repo/nodejs-lib && \
+    cp -L "$(ldconfig -p | awk '/libatomic\.so\.1 / { print $NF; exit }')" /repo/nodejs-lib/libatomic.so.1
 
 # ---- Minimal runtime ----
 # Distroless cc supplies glibc, libstdc++ and CA certificates for the Node.js binary
-# copied in from the builder. Pinned by digest for reproducibility.
+# copied in from the builder (libatomic is staged separately, see above). Pinned by
+# digest for reproducibility.
 FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
 COPY --from=builder /repo/node /nodejs/bin/node
+COPY --from=builder /repo/nodejs-lib/ /nodejs/lib/
+ENV LD_LIBRARY_PATH=/nodejs/lib
 WORKDIR /app
 ENV NODE_ENV=production
 # Left root-owned deliberately: the app only reads its own files, and the nonroot

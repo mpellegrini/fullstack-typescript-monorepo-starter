@@ -19,11 +19,11 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
-    "@packages/api-hono": "workspace:*",
     "dotenv": "18.0.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@packages/api-hono": "workspace:*",
     "@toolchain/eslint": "workspace:*",
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vite": "workspace:*",

@@ -14,6 +14,10 @@
 # `packageManager` version; if they differ, pnpm switches to the pinned version.
 FROM ghcr.io/pnpm/pnpm:12.29.0@sha256:c1e1c5314d3d41c540c138073b33094f482ebbff3e8b6f80e3ad62157664377c AS base
 WORKDIR /repo
+# Keep the build from phoning home: turbo sends usage telemetry by default, and CI
+# runs this build in a job holding cloud credentials
+ENV TURBO_TELEMETRY_DISABLED=1 \
+    DO_NOT_TRACK=1
 
 # ---- Prune the monorepo down to just this app's dependency graph ----
 FROM base AS pruner
@@ -21,9 +25,13 @@ ARG APP_NAME
 RUN test -n "${APP_NAME}" || { echo "APP_NAME build arg is required" >&2; exit 1; }
 COPY . .
 # Root-only install: brings in Node.js (devEngines.runtime) and turbo at their
-# lockfile versions, which is all `turbo prune` needs
+# lockfile versions, which is all `turbo prune` needs. --ignore-scripts: nothing
+# here needs a lifecycle script, and it skips the root `prepare` (husky) hook.
+# The full source must be copied before this install, not after: if workspace
+# manifests appear after it, `pnpm exec` treats node_modules as stale and
+# auto-installs the entire workspace, lifecycle scripts included
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --filter=monorepo-root
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --ignore-scripts --filter=monorepo-root
 RUN pnpm exec turbo prune @apps/${APP_NAME} --docker
 
 # ---- Install deps & build using only the pruned subset ----
@@ -31,6 +39,13 @@ FROM base AS builder
 ARG APP_NAME
 # Lockfile + package.json skeleton first for layer caching
 COPY --link --from=pruner /repo/out/json/ .
+# The install below relies on pnpm-workspace.yaml's supply-chain controls, and
+# `turbo prune` re-serializes that file rather than copying it; fail closed if a
+# turbo upgrade ever drops one of them
+RUN for key in allowBuilds blockExoticSubdeps engineStrict minimumReleaseAge trustPolicy; do \
+      grep -q "^${key}:" pnpm-workspace.yaml || \
+        { echo "pruned pnpm-workspace.yaml lost ${key}" >&2; exit 1; }; \
+    done
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --frozen-lockfile --store-dir /var/cache/pnpm
 # Put the pnpm-installed Node.js on PATH: pnpm commands that check `engines`
@@ -42,7 +57,7 @@ COPY --link --from=pruner /repo/out/full/ .
 # up front rather than letting a missing bundle surface as a cryptic later failure
 RUN pnpm --filter=@apps/${APP_NAME} exec node -e "const p = require('./package.json'); \
     if (!p.scripts || !p.scripts.build) throw new Error(p.name + ' needs a \"build\" script that emits its production bundle')"
-RUN pnpm exec turbo run codegen --filter=@apps/$APP_NAME^...
+RUN pnpm exec turbo run codegen --filter=@apps/${APP_NAME}^...
 RUN pnpm --filter=@apps/${APP_NAME} run build
 RUN pnpm --filter=@apps/${APP_NAME} deploy --prod out
 # Fail the build if the deployed package can't be started with `node .` in the runtime
@@ -56,23 +71,30 @@ RUN cp -L "$(node -p process.execPath)" /repo/node && \
     /repo/node -p "'Runtime Node.js ' + process.version"
 # The Node.js binary links libatomic, which distroless cc does not ship. Stage it from
 # this Debian 13 builder (same release as the runtime base, so glibc matches), resolved
-# through the loader cache because the multiarch directory differs per architecture
+# through the loader cache because the multiarch directory differs per architecture.
+# The release match is asserted, not assumed, so a pnpm base image moving to another
+# Debian release fails here instead of shipping a mismatched libatomic
+RUN grep -q '^VERSION_ID="13"' /etc/os-release || \
+    { echo "builder must be Debian 13 to match the distroless runtime" >&2; exit 1; }
 RUN mkdir /repo/nodejs-lib && \
     cp -L "$(ldconfig -p | awk '/libatomic\.so\.1 / { print $NF; exit }')" /repo/nodejs-lib/libatomic.so.1
 
 # ---- Minimal runtime ----
 # Distroless cc supplies glibc, libstdc++ and CA certificates for the Node.js binary
 # copied in from the builder (libatomic is staged separately, see above). Pinned by
-# digest for reproducibility.
-FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
-COPY --from=builder /repo/node /nodejs/bin/node
-COPY --from=builder /repo/nodejs-lib/ /nodejs/lib/
+# digest for reproducibility; the tag is there so Dependabot can track it.
+FROM gcr.io/distroless/cc-debian13:latest@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
+COPY --link --from=builder /repo/node /nodejs/bin/node
+COPY --link --from=builder /repo/nodejs-lib/ /nodejs/lib/
 ENV LD_LIBRARY_PATH=/nodejs/lib
 WORKDIR /app
 ENV NODE_ENV=production
+# The build emits source maps next to the bundle; without this flag Node ignores
+# them and stack traces point into the bundled output
+ENV NODE_OPTIONS=--enable-source-maps
 # Left root-owned deliberately: the app only reads its own files, and the nonroot
 # runtime user must not be able to modify them
-COPY --from=builder /repo/out/ .
+COPY --link --from=builder /repo/out/ .
 # Numeric uid:gid of distroless's `nonroot` user, so Kubernetes `runAsNonRoot` can verify it
 USER 65532:65532
 

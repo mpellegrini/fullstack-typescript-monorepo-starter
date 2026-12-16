@@ -9,7 +9,7 @@ Fullstack TypeScript monorepo starter using pnpm workspaces and Turborepo.
 ## Tech Stack
 
 - **Runtime:** Node.js 26 LTS (>= 26.15), declared in `devEngines.runtime` with `onFail: download`: pnpm installs it and `pnpm-lock.yaml` pins the exact version and checksum for local dev, CI and Docker
-- **Package Manager:** pnpm 12 (exact version and hash pinned in `packageManager`; CI installs it via `pnpm/setup`, Docker builds from the `ghcr.io/pnpm/pnpm` image). Corepack is not used
+- **Package Manager:** pnpm 12 (exact version pinned in `packageManager`, without an integrity hash; CI installs it via `pnpm/setup`, Docker builds from the digest-pinned `ghcr.io/pnpm/pnpm` image). Corepack is not used
 - **Monorepo:** Turborepo 2
 - **Language:** TypeScript 7 (`tsc` is the native compiler from `@typescript/native`); TypeScript 6 is installed as `typescript` for tools that load the compiler API. ESM throughout
 - **Backend:** Effect 4 (`@effect/platform-node`, `@effect/sql-pg`, `@effect/opentelemetry`), Hono 4

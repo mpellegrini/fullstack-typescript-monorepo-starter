@@ -10,7 +10,7 @@ const withDevDefault = <T extends z.ZodType>(
 
 const envSchema = z.object({
   NODE_ENV: withDevDefault(z.enum(['development', 'production']), 'development'),
-  NODE_PORT: withDevDefault(z.coerce.number().min(1024).max(65_535), 3000),
+  PORT: withDevDefault(z.coerce.number().min(1024).max(65_535), 3000),
 })
 
 export type Env = z.infer<typeof envSchema>

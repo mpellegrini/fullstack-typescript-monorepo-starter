@@ -16,6 +16,11 @@
 #   2. vuln gate per platform (amd64, arm64)
 #   3. misconfig + secret gate
 # The DB and image layers are cached after the first pass, so the rest are cheap.
+#
+# Node.js security gate: the Dockerfile copies the Node.js binary into distroless
+# outside any package database, so Trivy reports no package (and no CVEs) for it.
+# A separate step reads the version from the image and fails if nodejs.org lists
+# a newer security release on the same major line.
 # =============================================================================
 
 name: _docker-security-scan
@@ -212,6 +217,43 @@ jobs:
           exit-code: '1'
         continue-on-error: true
 
+      # Trivy can't see the Node.js runtime (see header), so gate it against the
+      # Node.js release feed instead. The version is read from the image bytes,
+      # not the repo, so the gate checks exactly what would be published. The
+      # container gets no network and no env, so the job's AWS session never
+      # reaches PR-built code. Fails closed when the feed is unreachable.
+      - name: Node.js security release gate
+        id: node-security
+        run: |
+          set -euo pipefail
+          docker pull --quiet --platform linux/amd64 "$AMD64_REF" > /dev/null
+          node_version="$(docker run --rm --network none --platform linux/amd64 \
+            --entrypoint /nodejs/bin/node "$AMD64_REF" -p process.version)"
+          if ! [[ "$node_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected Node.js version string from image: '${node_version}'"
+            exit 1
+          fi
+          echo "Image runs Node.js ${node_version}"
+          echo "NODE_VERSION=${node_version}" >> "$GITHUB_ENV"
+
+          releases="$(curl -fsSL --retry 3 --max-time 30 https://nodejs.org/dist/index.json)"
+          newer_security="$(jq -r --arg v "$node_version" '
+            def parts: ltrimstr("v") | split(".") | map(tonumber);
+            ($v | parts) as $cur
+            | [ .[]
+                | select(.security == true)
+                | select((.version | parts)[0] == $cur[0])
+                | select((.version | parts) > $cur)
+                | .version ]
+            | join(", ")' <<< "$releases")"
+
+          if [[ -n "$newer_security" ]]; then
+            echo "::error::Node.js ${node_version} is behind security release(s): ${newer_security}. Bump devEngines.runtime in the root package.json."
+            exit 1
+          fi
+          echo "No newer Node.js security release on the ${node_version%%.*} line."
+        continue-on-error: true
+
       - name: Gate decision
         env:
           # Via env, not inline expansion: the threshold is caller-supplied text
@@ -221,8 +263,9 @@ jobs:
           VULN_AMD64="${{ steps.trivy-vuln-amd64.outcome }}"
           VULN_ARM64="${{ steps.trivy-vuln-arm64.outcome }}"
           CONFIG="${{ steps.trivy-config.outcome }}"
+          NODE_SECURITY="${{ steps.node-security.outcome }}"
 
-          if [[ "$VULN_AMD64" == "success" && "$VULN_ARM64" == "success" && "$CONFIG" == "success" ]]; then
+          if [[ "$VULN_AMD64" == "success" && "$VULN_ARM64" == "success" && "$CONFIG" == "success" && "$NODE_SECURITY" == "success" ]]; then
             PASSED=true
           else
             PASSED=false
@@ -241,6 +284,7 @@ jobs:
             echo "| Trivy vulnerability (amd64) | $(icon "$VULN_AMD64") |"
             echo "| Trivy vulnerability (arm64) | $(icon "$VULN_ARM64") |"
             echo "| Trivy config/secret | $(icon "$CONFIG") |"
+            echo "| Node.js security releases (${NODE_VERSION:-unknown}) | $(icon "$NODE_SECURITY") |"
             echo ""
             if [[ "$PASSED" == "true" ]]; then
               echo "**Gate:** ✅ passed — image is eligible for publish"

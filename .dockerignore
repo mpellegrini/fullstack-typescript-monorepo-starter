@@ -15,3 +15,17 @@
 
 **/.env
 **/.env.*
+
+# Local-only state that must never enter the build context: docker-compose volumes
+# (local Postgres data), registry auth, CDK synth output and CI reports. With the
+# registry cache in mode=max, pruner-stage layers (the full context) are exported.
+.docker
+**/.npmrc
+**/cdk.out
+**/*.sarif
+**/*.tsbuildinfo
+
+.claude
+.idea
+.vscode
+**/.DS_Store

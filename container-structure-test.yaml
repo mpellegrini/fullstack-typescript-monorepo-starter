@@ -4,7 +4,7 @@
 #
 # Validates the Docker image meets structural requirements before publishing.
 # This is the repo-wide default used by _docker-lint.yml; it asserts only the
-# invariants every image built by the vite-generic Dockerfile must satisfy.
+# invariants every image built by the root Dockerfile must satisfy.
 # An app needing different assertions provides its own
 # apps/<app>/container-structure-test.yaml, which takes precedence.
 # =============================================================================
@@ -37,7 +37,7 @@ fileExistenceTests:
     shouldExist: false
 
 # ---------------------------------------------------------------------------
-# Command tests — verify the runtime contract of the vite-generic Dockerfile:
+# Command tests — verify the runtime contract of the root Dockerfile:
 # CMD ["."] means `node .` must resolve the app's package.json `main` to a
 # file that was actually packed. Testing the invariant instead of a hardcoded
 # entry path keeps this config valid for every app, and executing node also

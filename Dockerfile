@@ -23,14 +23,15 @@ ENV TURBO_TELEMETRY_DISABLED=1 \
 FROM base AS pruner
 ARG APP_NAME
 RUN test -n "${APP_NAME}" || { echo "APP_NAME build arg is required" >&2; exit 1; }
-# Root-only install: brings in Node.js (devEngines.runtime) and turbo at their
-# lockfile versions, which is all `turbo prune` needs. Only the root manifests are
-# copied first so source edits don't re-run it. --ignore-scripts: nothing here needs
-# a lifecycle script, and it skips the root `prepare` (husky) hook
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --filter=monorepo-root --ignore-scripts
 COPY . .
+# Root-only install: brings in Node.js (devEngines.runtime) and turbo at their
+# lockfile versions, which is all `turbo prune` needs. --ignore-scripts: nothing
+# here needs a lifecycle script, and it skips the root `prepare` (husky) hook.
+# The full source must be copied before this install, not after: if workspace
+# manifests appear after it, `pnpm exec` treats node_modules as stale and
+# auto-installs the entire workspace, lifecycle scripts included
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --ignore-scripts --filter=monorepo-root
 RUN pnpm exec turbo prune @apps/${APP_NAME} --docker
 
 # ---- Install deps & build using only the pruned subset ----
@@ -81,8 +82,8 @@ RUN mkdir /repo/nodejs-lib && \
 # ---- Minimal runtime ----
 # Distroless cc supplies glibc, libstdc++ and CA certificates for the Node.js binary
 # copied in from the builder (libatomic is staged separately, see above). Pinned by
-# digest for reproducibility.
-FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
+# digest for reproducibility; the tag is there so Dependabot can track it.
+FROM gcr.io/distroless/cc-debian13:latest@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a AS deployer
 COPY --link --from=builder /repo/node /nodejs/bin/node
 COPY --link --from=builder /repo/nodejs-lib/ /nodejs/lib/
 ENV LD_LIBRARY_PATH=/nodejs/lib

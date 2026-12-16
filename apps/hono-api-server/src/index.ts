@@ -7,7 +7,7 @@ import env from './env.ts'
 serve(
   {
     fetch: app.fetch,
-    port: env.NODE_PORT,
+    port: env.PORT,
   },
   (info) => {
     console.info(`Server is running on http://localhost:${info.port}`)

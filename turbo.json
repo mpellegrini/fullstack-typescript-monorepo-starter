@@ -2,6 +2,8 @@
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
     "Dockerfile",
+    "package.json",
+    "pnpm-workspace.yaml",
     "toolchain/typescript/**",
     "toolchain/eslint/**",
     "toolchain/vite/**",

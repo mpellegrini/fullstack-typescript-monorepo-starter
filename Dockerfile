@@ -12,7 +12,7 @@
 
 # Standalone pnpm on Debian, no Node.js. Keep the tag on the root package.json
 # `packageManager` version; if they differ, pnpm switches to the pinned version.
-FROM ghcr.io/pnpm/pnpm:12.29.0@sha256:c1e1c5314d3d41c540c138073b33094f482ebbff3e8b6f80e3ad62157664377c AS base
+FROM ghcr.io/pnpm/pnpm:12.30.1@sha256:3124aecab7198bf53e203bad0cb9bb21e07840bffaad6482737bc7ec28c4a448 AS base
 WORKDIR /repo
 # Keep the build from phoning home: turbo sends usage telemetry by default, and CI
 # runs this build in a job holding cloud credentials

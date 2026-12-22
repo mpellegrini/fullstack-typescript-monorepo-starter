@@ -18,24 +18,24 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@ai-sdk/openai": "4.0.133",
-    "@ai-sdk/svelte": "5.0.194",
+    "@ai-sdk/openai": "4.0.144",
+    "@ai-sdk/svelte": "5.0.210",
     "@packages/ui-lib-svelte": "workspace:*",
     "@sveltejs/adapter-auto": "10.0.0",
-    "@sveltejs/kit": "3.5.2",
-    "@sveltejs/load-config": "0.2.3",
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@sveltejs/kit": "3.7.0",
+    "@sveltejs/load-config": "0.2.4",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@tailwindcss/vite": "4.3.5",
     "@toolchain/eslint": "workspace:*",
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vitest": "workspace:*",
     "@types/node": "26.6.12",
-    "ai": "7.1.4",
-    "svelte": "5.60.2",
-    "svelte-check": "4.7.9",
+    "ai": "7.1.20",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
     "svelte-sonner": "1.2.3",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.2",
+    "vite": "8.4.6",
     "zod": "4.6.7"
   }
 }

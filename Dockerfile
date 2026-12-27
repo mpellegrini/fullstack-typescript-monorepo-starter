@@ -29,9 +29,13 @@ COPY . .
 # here needs a lifecycle script, and it skips the root `prepare` (husky) hook.
 # The full source must be copied before this install, not after: if workspace
 # manifests appear after it, `pnpm exec` treats node_modules as stale and
-# auto-installs the entire workspace, lifecycle scripts included
+# auto-installs the entire workspace, lifecycle scripts included.
+# pnpm links the runtime from the store's global virtual store, which lives in the
+# cache mount and is gone once this RUN ends, so the binary is copied onto PATH while
+# the mount is still attached
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --ignore-scripts --filter=monorepo-root
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm --ignore-scripts --filter=monorepo-root && \
+    cp -L node_modules/.bin/node /usr/local/bin/node
 RUN pnpm exec turbo prune @apps/${APP_NAME} --docker
 
 # ---- Install deps & build using only the pruned subset ----
@@ -46,11 +50,12 @@ RUN for key in allowBuilds blockExoticSubdeps engineStrict minimumReleaseAge tru
       grep -q "^${key}:" pnpm-workspace.yaml || \
         { echo "pruned pnpm-workspace.yaml lost ${key}" >&2; exit 1; }; \
     done
+# Copy the pnpm-installed Node.js onto PATH while the store's cache mount is attached
+# (see the pruner stage): pnpm commands that check `engines` (e.g. `pnpm deploy`)
+# read the version of whichever `node` PATH resolves
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm
-# Put the pnpm-installed Node.js on PATH: pnpm commands that check `engines`
-# (e.g. `pnpm deploy`) read the version of whichever `node` PATH resolves
-ENV PATH=/repo/node_modules/.bin:$PATH
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm && \
+    cp -L node_modules/.bin/node /usr/local/bin/node
 # Now the actual source
 COPY --link --from=pruner /repo/out/full/ .
 # `pnpm run` exits 0 when the script is absent, so assert the app declares `build`
@@ -65,9 +70,8 @@ RUN pnpm --filter=@apps/${APP_NAME} deploy --prod out
 RUN node -e "const p = require('/repo/out/package.json'); \
     if (!p.main) throw new Error('package.json needs a main field pointing at the built server entry'); \
     require('fs').accessSync('/repo/out/' + p.main)"
-# Stage the pnpm-installed Node.js binary for the runtime image; -L copies the file
-# itself rather than any link pnpm placed in node_modules
-RUN cp -L "$(node -p process.execPath)" /repo/node && \
+# Stage the pnpm-installed Node.js binary for the runtime image
+RUN cp /usr/local/bin/node /repo/node && \
     /repo/node -p "'Runtime Node.js ' + process.version"
 # The Node.js binary links libatomic, which distroless cc does not ship. Stage it from
 # this Debian 13 builder (same release as the runtime base, so glibc matches), resolved

@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "vite": "8.4.2"
+    "vite": "8.4.6"
   },
   "devDependencies": {
     "@toolchain/typescript": "workspace:*",

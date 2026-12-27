@@ -43,6 +43,6 @@ saveWorkspaceProtocol: 'rolling'
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - 'chokidar@4.0.3'
-  - 'semver@6.3.1'
-  - pino@9.14.0
-  - 'tailwind-merge@2.6.1'
+  - '@vercel/oidc@6.0.4'
+  - '@vercel/cli-config@0.6.1'
+  - '@vercel/cli-exec@2.0.2'

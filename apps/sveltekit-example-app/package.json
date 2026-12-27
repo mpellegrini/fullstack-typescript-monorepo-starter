@@ -26,22 +26,22 @@
   },
   "devDependencies": {
     "@packages/ui-lib-svelte": "workspace:*",
-    "@sveltejs/adapter-node": "6.0.7",
-    "@sveltejs/kit": "3.5.2",
-    "@sveltejs/load-config": "0.2.3",
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@sveltejs/adapter-node": "6.0.8",
+    "@sveltejs/kit": "3.7.0",
+    "@sveltejs/load-config": "0.2.4",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@tailwindcss/vite": "4.3.5",
     "@toolchain/eslint": "workspace:*",
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vitest": "workspace:*",
     "@types/node": "26.6.12",
-    "effect": "4.2.1",
+    "effect": "4.2.2",
     "http-status-codes": "2.3.0",
     "mode-watcher": "1.1.0",
-    "svelte": "5.60.2",
-    "svelte-check": "4.7.9",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
     "sveltekit-superforms": "3.1.0",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.2"
+    "vite": "8.4.6"
   }
 }

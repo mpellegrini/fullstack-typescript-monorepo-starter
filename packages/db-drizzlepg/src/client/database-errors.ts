@@ -71,7 +71,7 @@ export const toDatabaseError = (
   error: EffectDrizzleQueryError | SqlError.SqlError,
 ): DatabaseConnectionError | DatabaseError => {
   const isQueryError = error instanceof EffectDrizzleQueryError
-  const params = isQueryError ? error.params : []
+  const params = isQueryError ? (error.params ?? []) : []
   const query = isQueryError ? error.query : ''
   const sqlError = isQueryError ? sqlErrorOf(error.cause) : error
 

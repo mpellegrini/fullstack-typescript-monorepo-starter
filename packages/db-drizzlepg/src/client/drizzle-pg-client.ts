@@ -1,5 +1,4 @@
 import * as PgClient from '@effect/sql-pg/PgClient'
-import { EffectCache } from 'drizzle-orm/cache/core/cache-effect'
 import * as PgDrizzle from 'drizzle-orm/effect-postgres'
 import * as Config from 'effect/Config'
 import * as Context from 'effect/Context'
@@ -34,12 +33,7 @@ export class DrizzlePgClient extends Context.Service<DrizzlePgClient, DrizzlePgC
       )
 
       const db = yield* PgDrizzle.make().pipe(
-        Effect.provide(
-          Layer.mergeAll(
-            isQueryLoggingEnabled ? QueryLoggerLive : PgDrizzle.EffectLogger.Default,
-            EffectCache.Default,
-          ),
-        ),
+        Effect.provide(isQueryLoggingEnabled ? QueryLoggerLive : PgDrizzle.EffectLogger.Default),
       )
 
       return { db } satisfies DrizzlePgClientImpl

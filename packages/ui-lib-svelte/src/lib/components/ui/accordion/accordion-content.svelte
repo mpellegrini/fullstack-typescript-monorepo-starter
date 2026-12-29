@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Accordion as AccordionPrimitive } from 'bits-ui'
 
-  import { type WithoutChild, cn } from '../../../utils.js'
+  import { type WithoutChild, cn } from '#lib/utils.js'
 
   let {
     children,
@@ -12,11 +12,15 @@
 </script>
 
 <AccordionPrimitive.Content
-  class="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm"
+  class="data-open:animate-accordion-down data-closed:animate-accordion-up overflow-hidden text-sm"
   data-slot="accordion-content"
   bind:ref
   {...restProps}>
-  <div class={cn('pt-0 pb-4', className)}>
+  <div
+    class={cn(
+      '[&_a]:hover:text-foreground pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_p:not(:last-child)]:mb-4',
+      className,
+    )}>
     {@render children?.()}
   </div>
 </AccordionPrimitive.Content>

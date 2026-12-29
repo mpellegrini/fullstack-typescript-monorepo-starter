@@ -1,7 +1,7 @@
-<script lang="ts">
+<script generics="T = never" lang="ts">
   import { Tooltip as TooltipPrimitive } from 'bits-ui'
 
-  let { open = $bindable(false), ...restProps }: TooltipPrimitive.RootProps = $props()
+  let { open = $bindable(false), ...restProps }: TooltipPrimitive.RootProps<T> = $props()
 </script>
 
 <TooltipPrimitive.Root bind:open {...restProps} />

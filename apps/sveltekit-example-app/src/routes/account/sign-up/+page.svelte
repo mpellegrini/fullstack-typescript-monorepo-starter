@@ -1,5 +1,7 @@
 <script lang="ts">
   import * as Schema from 'effect/Schema'
+  import { untrack } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
   import SuperDebug, { superForm } from 'sveltekit-superforms'
   import { standardClient } from 'sveltekit-superforms/adapters'
 
@@ -9,10 +11,13 @@
 
   const { data }: PageProps = $props()
 
-  const form = superForm(data.form, {
-    validationMethod: 'auto',
-    validators: standardClient(Schema.toStandardSchemaV1(SignUpFormSchema)),
-  })
+  const form = superForm(
+    untrack(() => data.form),
+    {
+      validationMethod: 'auto',
+      validators: standardClient(Schema.toStandardSchemaV1(SignUpFormSchema)),
+    },
+  )
   const { allErrors, constraints, enhance, errors, form: formData, message } = form
 </script>
 
@@ -21,7 +26,7 @@
     <h2 class="mb-6 text-center text-2xl font-bold">Create Your Account</h2>
     {#if $message}<h3 class="text-lg">{$message}</h3>{/if}
 
-    <form class="space-y-6" method="POST" novalidate use:enhance>
+    <form class="space-y-6" {@attach fromAction(enhance)} method="POST" novalidate>
       <div>
         <label class="block" for="username">Email</label>
         <div class="mt-2">

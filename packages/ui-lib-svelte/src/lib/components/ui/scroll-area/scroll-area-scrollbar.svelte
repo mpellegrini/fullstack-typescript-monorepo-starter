@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ScrollArea as ScrollAreaPrimitive } from 'bits-ui'
 
-  import { type WithoutChild, cn } from '../../../utils.js'
+  import { type WithoutChild, cn } from '#lib/utils.js'
 
   let {
     children,
@@ -14,11 +14,10 @@
 
 <ScrollAreaPrimitive.Scrollbar
   class={cn(
-    'flex touch-none p-px transition-colors select-none',
-    orientation === 'vertical' && 'h-full w-2.5 border-s border-s-transparent',
-    orientation === 'horizontal' && 'h-2.5 flex-col border-t border-t-transparent',
+    'flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent',
     className,
   )}
+  data-orientation={orientation}
   data-slot="scroll-area-scrollbar"
   {orientation}
   bind:ref

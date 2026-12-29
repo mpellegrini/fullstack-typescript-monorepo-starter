@@ -14,6 +14,11 @@
   style="--normal-bg: var(--color-popover); --normal-text: var(--color-popover-foreground); --normal-border: var(--color-border);"
   class="toaster group"
   theme={mode.current}
+  toastOptions={{
+    classes: {
+      toast: 'cn-toast',
+    },
+  }}
   {...restProps}>
   {#snippet loadingIcon()}
     <Loader2Icon class="size-4 animate-spin" />

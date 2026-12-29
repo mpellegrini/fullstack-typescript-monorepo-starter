@@ -1,9 +1,9 @@
 <script lang="ts">
   import { ScrollArea as ScrollAreaPrimitive } from 'bits-ui'
 
-  import { type WithoutChild, cn } from '../../../utils.js'
+  import { type WithoutChild, cn } from '#lib/utils.js'
 
-  import { Scrollbar } from './index.js'
+  import Scrollbar from './scroll-area-scrollbar.svelte'
 
   let {
     children,
@@ -28,7 +28,7 @@
   bind:ref
   {...restProps}>
   <ScrollAreaPrimitive.Viewport
-    class="ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] focus-visible:ring-4 focus-visible:outline-1"
+    class="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1"
     data-slot="scroll-area-viewport"
     bind:ref={viewportRef}>
     {@render children?.()}

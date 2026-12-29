@@ -25,6 +25,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
     "@internationalized/date": "3.12.4",
     "@lucide/svelte": "1.96.0",
     "bits-ui": "2.24.3",
@@ -41,11 +42,11 @@
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vitest": "workspace:*",
     "@types/node": "26.6.12",
-    "clsx": "2.1.1",
+    "cn": "0.5.2",
     "mode-watcher": "1.1.0",
+    "shadcn-svelte": "1.8.2",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
-    "tailwind-merge": "3.7.3",
     "tailwind-variants": "4.2.0",
     "tailwindcss": "4.3.5",
     "tw-animate-css": "1.5.0",

@@ -1,0 +1,23 @@
+<script lang="ts">
+  import type { HTMLAttributes } from 'svelte/elements'
+
+  import { type WithElementRef, cn } from '#lib/utils.js'
+
+  let {
+    children,
+    class: className,
+    ref = $bindable(null),
+    ...restProps
+  }: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props()
+</script>
+
+<div
+  bind:this={ref}
+  class={cn(
+    'bg-muted text-muted-foreground ring-background relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm ring-2 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3',
+    className,
+  )}
+  data-slot="avatar-group-count"
+  {...restProps}>
+  {@render children?.()}
+</div>

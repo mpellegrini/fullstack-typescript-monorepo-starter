@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Avatar as AvatarPrimitive } from 'bits-ui'
 
-  import { cn } from '../../../utils.js'
+  import { cn } from '#lib/utils.js'
 
   let {
     class: className,
@@ -11,7 +11,10 @@
 </script>
 
 <AvatarPrimitive.Fallback
-  class={cn('bg-muted flex size-full items-center justify-center rounded-full', className)}
+  class={cn(
+    'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs',
+    className,
+  )}
   data-slot="avatar-fallback"
   bind:ref
   {...restProps} />

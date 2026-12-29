@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Avatar as AvatarPrimitive } from 'bits-ui'
 
-  import { cn } from '../../../utils.js'
+  import { cn } from '#lib/utils.js'
 
   let {
     class: className,
@@ -11,7 +11,7 @@
 </script>
 
 <AvatarPrimitive.Image
-  class={cn('aspect-square size-full', className)}
+  class={cn('aspect-square size-full rounded-full object-cover', className)}
   data-slot="avatar-image"
   bind:ref
   {...restProps} />

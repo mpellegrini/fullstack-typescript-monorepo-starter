@@ -23,7 +23,7 @@
     "effect": "4.2.2"
   },
   "devDependencies": {
-    "@modelcontextprotocol/inspector": "2.20.0",
+    "@modelcontextprotocol/inspector": "2.21.0",
     "@toolchain/eslint": "workspace:*",
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vite": "workspace:*",

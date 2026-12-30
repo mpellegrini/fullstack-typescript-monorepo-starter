@@ -18,7 +18,7 @@ jobs:
   # the same action 'prepare' uses, so the range is consistent with what
   # turbo --affected uses in the main 'ci-cd' workflow. This job only greps a
   # file list, so it skips 'prepare' entirely — no install is needed, and this
-  # job gates the three checks below.
+  # job gates the checks below.
   detect-changes:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           changed_files=$(git diff --name-only "$BASE" "$HEAD")
-          if grep -qE '(^|/)package\.json$|^pnpm-lock\.yaml$' <<< "$changed_files"; then
+          if grep -qE '(^|/)package\.json$|^pnpm-(lock|workspace)\.yaml$' <<< "$changed_files"; then
             echo "deps=true" >> "$GITHUB_OUTPUT"
           else
             echo "deps=false" >> "$GITHUB_OUTPUT"

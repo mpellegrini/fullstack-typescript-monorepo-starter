@@ -18,8 +18,8 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@ai-sdk/openai": "4.0.144",
-    "@ai-sdk/svelte": "5.0.210",
+    "@ai-sdk/openai": "4.0.145",
+    "@ai-sdk/svelte": "5.0.211",
     "@packages/ui-lib-svelte": "workspace:*",
     "@sveltejs/adapter-auto": "10.0.0",
     "@sveltejs/kit": "3.7.0",
@@ -30,7 +30,7 @@
     "@toolchain/typescript": "workspace:*",
     "@toolchain/vitest": "workspace:*",
     "@types/node": "26.6.12",
-    "ai": "7.1.20",
+    "ai": "7.1.21",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "svelte-sonner": "1.2.3",

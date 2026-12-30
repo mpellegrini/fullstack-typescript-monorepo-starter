@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1197.0",
-    "@effect-aws/client-dynamodb": "2.0.0",
+    "@effect-aws/client-dynamodb": "2.1.0",
     "@effect/opentelemetry": "4.2.2",
     "@effect/platform-node": "4.2.2",
     "@opentelemetry/api": "1.10.0",

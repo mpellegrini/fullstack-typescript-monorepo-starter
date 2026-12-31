@@ -28,11 +28,12 @@
     "prettier-plugin-tailwindcss": "0.8.1",
     "turbo": "2.11.17"
   },
-  "packageManager": "pnpm@12.31.0",
-  "engines": {
-    "node": "26.15.1"
-  },
   "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    },
     "runtime": {
       "name": "node",
       "version": "26.15.1",

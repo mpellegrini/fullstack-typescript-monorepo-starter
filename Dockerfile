@@ -11,7 +11,7 @@
 # pinned in pnpm-lock.yaml, and that same binary is copied into the runtime image.
 
 # Standalone pnpm on Debian, no Node.js. Keep the tag on the root package.json
-# `packageManager` version; if they differ, pnpm switches to the pinned version.
+# `devEngines.packageManager` version; if they differ, pnpm switches to the pinned version.
 FROM ghcr.io/pnpm/pnpm:12.30.1@sha256:3124aecab7198bf53e203bad0cb9bb21e07840bffaad6482737bc7ec28c4a448 AS base
 WORKDIR /repo
 # Keep the build from phoning home: turbo sends usage telemetry by default, and CI

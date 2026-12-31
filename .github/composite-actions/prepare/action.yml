@@ -4,7 +4,7 @@ description: Prepares the repo for a typical CI job
 runs:
   using: composite
   steps:
-    # Installs pnpm (version from the packageManager field) and the Node.js
+    # Installs pnpm (version from devEngines.packageManager) and the Node.js
     # runtime from devEngines.runtime, then runs the install — no separate
     # actions/setup-node step. cache: true caches the pnpm store and the
     # lockfile verification result, which matters here because

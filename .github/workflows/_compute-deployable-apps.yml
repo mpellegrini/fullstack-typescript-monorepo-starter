@@ -40,12 +40,12 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # This job runs npx directly rather than going through the prepare
-      # composite action, so it needs the Node.js runtime from
-      # devEngines.runtime on PATH; npm fails with EBADDEVENGINES otherwise.
+      # This job runs a single CLI through pnpm dlx rather than going through
+      # the prepare composite action. npx is not an option: npm fails with
+      # EBADDEVENGINES because devEngines.packageManager names pnpm.
       # install: false skips the dependency install, which this job does not
-      # need — ajv-cli is fetched by npx.
-      - name: Set up Node.js
+      # need — ajv-cli is fetched by pnpm dlx.
+      - name: Set up pnpm and Node.js
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           install: false
@@ -64,7 +64,7 @@ jobs:
           [ "${#configs[@]}" -gt 0 ] || exit 0
           status=0
           for cfg in "${configs[@]}"; do
-            if ! output="$(npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --errors=text \
+            if ! output="$(pnpm dlx ajv-cli@5.0.0 validate --spec=draft2020 --errors=text \
               -s .github/schemas/deploy.schema.json -d "$cfg" 2>&1)"; then
               echo "::error file=${cfg}::deploy.json failed schema validation."
               echo "$output"
